@@ -1,6 +1,6 @@
 ---
 name: gcx-onprem
-description: 사내 on-prem Grafana 를 gcx 로 다룰 때만 성립하는 제약과 조회 판단 규칙. gcx 명령 문법이 아니라 "이 인스턴스에서 무엇이 안 되는지"와 "어떻게 판단할지"를 담는다. Use when gcx로 Grafana를 조회할 때, 로그·메트릭·알림·대시보드 요청을 받았을 때, 사용자가 "로그 봐줘", "알림 왜 떠", "대시보드 만들어줘", "ERROR 추이" 라고 할 때.
+description: 사내 on-prem Grafana 를 gcx 로 다룰 때만 성립하는 제약과 조회 판단 규칙. gcx 명령 문법이 아니라 "이 인스턴스에서 무엇이 안 되는지"와 "어떻게 판단할지"를 담는다. Use when gcx로 Grafana를 조회할 때, 로그·메트릭·알림·대시보드 요청을 받았을 때, 사용자가 "로그 봐줘", "알림 왜 떠", "대시보드 만들어줘", "ERROR 추이" 라고 할 때, 그리고 어떤 클러스터·인프라(IDC·클라우드)가 수집되는지 지표로 확인할 때.
 allowed-tools: Bash, Read, Grep, Glob
 ---
 
@@ -16,7 +16,7 @@ allowed-tools: Bash, Read, Grep, Glob
 |---|---|
 | `references/logs.md` | 로그를 질의할 때. 라벨 함정·에러 검색 정규식·시간 범위·로그 공백 판단 |
 | `references/dashboards.md` | 대시보드를 만들거나 고칠 때. 권한 확인·create/update 차이·변수 형식 |
-| `references/chains.md` | 특정 체인을 조회할 때. 실제 라벨 값·지표 체계·토폴로지 (로컬 전용, 공개되지 않음) |
+| `references/chains.md` | 특정 체인을 조회할 때, 그리고 클러스터 구성(IDC·클라우드)이나 수집 범위를 볼 때. 실제 라벨 값·지표 체계·토폴로지·클러스터별로 보이는 지표 (로컬 전용, 공개되지 않음) |
 
 `chains.md` 는 gitignore 대상이라 새로 클론하면 없다. 없을 때는 **그 내용을 추측으로 메우지 않고 조회로 확인한 뒤 새로 적는다.**
 
@@ -58,6 +58,10 @@ gcx agent skills install <name> --dir ~/.claude
 ### `No data` 가 나오면 라벨 값부터 의심한다
 
 오류 없이 빈 결과만 돌아오므로 알아채기 어렵다. 짐작한 축약형과 실제 값이 대소문자나 접두사에서 어긋난 경우가 많다. `gcx logs labels -d <uid> -l <label>` 로 실제 값을 확인한다. **데이터소스마다 값 체계가 다르다** — `references/logs.md`
+
+### 「없다」는 지표 하나로 판단하지 않는다
+
+클러스터·네임스페이스가 없다고 결론 내기 전에 `gcx metrics labels -d <uid> -l <라벨>` 로 값 전체를 본다. 수집기마다 보내는 지표가 달라서, 지표 하나(예: kube-state-metrics 계열)에서는 클러스터 하나가 통째로 빠질 수 있다. 실제로 이것 때문에 클러스터 하나를 놓쳤다 (2026-11-27). 메트릭 이름도 같다 — `metrics list-names` 는 기본 100개에서 잘리므로 `--limit 0` 을 붙인다.
 
 ### 범위가 크면 실행 전에 확인받는다
 

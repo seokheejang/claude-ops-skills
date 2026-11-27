@@ -64,4 +64,6 @@ Loki 는 컨테이너 로그만 모으는 것이 아니다. `log_type` 에 `cont
 
 `gcx metrics list-names` 결과는 전체 목록이 아니다. 한 데이터소스에서 107개만 반환되어 특정 접두사군이 하나도 안 나왔지만 실제로는 존재했다. 메트릭을 찾을 때는 `gcx metrics query -d <uid> 'count by (__name__) ({namespace="<ns>"})'` 로 확인한다. **list-names 만 믿고 "메트릭이 없다"고 판단하면 틀린다.**
 
+원인은 기본값 `--limit 100` 이다 (2026-11-27, `gcx metrics list-names --help`). `--limit 0` 이면 전체가 나오고, `--match '{<라벨>="<값>"}'` 로 범위를 좁히거나 `--prefix`·`--contains` 로 거른다.
+
 게이지가 0 으로 보이는 것은 측정 실패가 아니라 해상도 미만(밀리초 단위 응답시간이 1ms 미만)일 수 있다. `max_over_time(...[6h])` 로 확인한 뒤 판단한다.
